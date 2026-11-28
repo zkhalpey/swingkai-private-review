@@ -1,8 +1,9 @@
-const CACHE = 'swingkai-product-preview-v6';
+const CACHE = 'swingkai-product-preview-v7';
 const SHELL = [
   './',
   './index.html',
   './swing-review.js',
+  './privacy.html',
   './manifest.webmanifest',
   './icons/icon-192.png',
   './icons/icon-512.png',

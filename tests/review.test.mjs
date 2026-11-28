@@ -68,6 +68,33 @@ test('mobile preview is installable as a standalone PWA', async () => {
   assert.deepEqual(manifest.icons.map(i => i.sizes), ['192x192', '512x512']);
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /manifest\.webmanifest/);
-  assert.match(sw, /swingkai-product-preview-v6/);
+  assert.match(sw, /swingkai-product-preview-v7/);
   assert.doesNotMatch(sw, /source-intake|api\//i);
+});
+
+test('Tim review comments of 21 Oct are implemented', () => {
+  // 1. Ground reaction force, side profile, heel centre and balls of the feet, centre of mass
+  for (const marker of ['<h3>Ground reaction force</h3>', 'Heel center', 'Balls of feet', 'Center of mass', 'the app shows no force numbers'])
+    assert.match(html, rx(marker));
+  // 2. Club positions exactly as Tim gave them
+  for (const marker of ['Putter and wedges at center, grip end pointing at your belly button', '9 iron through 3 wood, ball on the ground, 2 inches forward of center',
+    'Driver at the instep of the target foot', 'Putt-chip at the instep of the trail foot', 'true loft of the club at impact']) assert.match(html, rx(marker));
+  const cx = pos => +html.match(new RegExp(`data-pos="${pos}" cx="(\\d+)"`))[1];
+  assert.ok(cx('putt-chip') < cx('wedge') && cx('wedge') < cx('iron-wood') && cx('iron-wood') < cx('driver'));
+  // 3. The club curve peaks on the impact line, in both places it is drawn
+  const impacts = [...html.matchAll(/<line class="impact" x1="(\d+)"/g)].map(m => +m[1]);
+  const clubs = [...html.matchAll(/class="curve club" data-peak-x="(\d+)" d="M[\d ]+C[\d ]+ (\d+) (\d+) C/g)];
+  assert.equal(impacts.length, 2); assert.equal(clubs.length, 2);
+  for (const [i, c] of clubs.entries()) { assert.equal(+c[1], impacts[i]); assert.equal(+c[2], impacts[i]); }
+  const peak = cls => +html.match(new RegExp(`class="curve ${cls}"[^>]* d="M[\\d ]+C[\\d ]+ (\\d+) \\d+ C`))[1];
+  assert.ok(peak('hips') < peak('torso') && peak('torso') < peak('arms') && peak('arms') < 230);
+});
+
+test('levels, coach personalisation, lesson cards and tempo anchor exist and stay inside the evidence boundary', () => {
+  for (const marker of ["id:'beginner'", "id:'intermediate'", "id:'scratch'", "id:'tour'", 'id="assignLevel"',
+    'data-action="save-module"', 'data-action="restore-module"', 'data-action="toggle-module"', 'data-action="add-module"',
+    'data-action="share-plan"', 'data-action="load-plan"', 'data-action="share-reflections"', 'data-action="load-reflections"',
+    'data-action="play-tempo"', 'It does not measure your swing', 'it is not a signature', 'No single tempo is right for every golfer',
+    'href="./privacy.html"']) assert.match(html, rx(marker));
+  assert.doesNotMatch(html, /tamper-proof|encrypted card|ideal tempo|correct tempo/i);
 });

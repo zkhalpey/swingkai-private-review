@@ -35,7 +35,7 @@ const PORT = process.argv[2];
   out.coachVisible = await page.locator('#coachCoachView').isVisible();
   out.coach = (await txt('#coachCoachView')).slice(0, 1500);
   await page.fill('#coachNoteEdit', 'Trail foot pressure first, then let the hips blend.');
-  await page.selectOption('#assignModule', 'hips'); await page.selectOption('#assignMode', 'animate'); await page.selectOption('#assignReps', '4');
+  await page.selectOption('#assignModule', 'hips'); await page.selectOption('#assignMode', 'animate'); await page.selectOption('#assignLevel', 'beginner'); await page.selectOption('#assignReps', '4');
   await page.click('[data-action="assign"]');
   out.assignSaved = await page.locator('#assignSaved').innerText();
   out.advanceBtn = await page.locator('#advanceBtn').innerText();

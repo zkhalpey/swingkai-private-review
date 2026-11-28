@@ -68,7 +68,7 @@ test('mobile preview is installable as a standalone PWA', async () => {
   assert.deepEqual(manifest.icons.map(i => i.sizes), ['192x192', '512x512']);
   const sw = await readFile(new URL('../sw.js', import.meta.url), 'utf8');
   assert.match(sw, /manifest\.webmanifest/);
-  assert.match(sw, /swingkai-product-preview-v7/);
+  assert.match(sw, /swingkai-product-preview-v8/);
   assert.doesNotMatch(sw, /source-intake|api\//i);
 });
 
@@ -97,4 +97,12 @@ test('levels, coach personalisation, lesson cards and tempo anchor exist and sta
     'data-action="play-tempo"', 'It does not measure your swing', 'it is not a signature', 'No single tempo is right for every golfer',
     'href="./privacy.html"']) assert.match(html, rx(marker));
   assert.doesNotMatch(html, /tamper-proof|encrypted card|ideal tempo|correct tempo/i);
+});
+
+test('v8: heart rate, ROK naming, QR cards and store pages stay honest', async () => {
+  for (const marker of ['data-action="connect-hr"', "services:['heart_rate']", 'ROK Band and ROK Ring: planned for cardiovascular monitoring during practice. Not connected in this build.',
+    'SwingKai is not a medical device and does not detect heart conditions', 'data-action="scan-plan"', 'data-action="scan-reflections"', 'src="./qr.js"',
+    'href="./terms.html"', 'href="./support.html"', '.map(({hr,...rest})=>rest)']) assert.match(html, rx(marker));
+  assert.doesNotMatch(html, /ROK Band connected|ROK Ring connected|detects? (arrhythmia|atrial|AFib)|diagnos|ECG|blood pressure|heart health score|safe heart rate/i);
+  for (const f of ['privacy.html', 'terms.html', 'support.html', 'qr.js']) assert.ok((await readFile(new URL('../' + f, import.meta.url), 'utf8')).length > 500);
 });
